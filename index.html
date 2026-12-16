@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Contacts" />
-  <title>Contacts - URSAPP</title>
+  <meta name="apple-mobile-web-app-title" content="Mobile" />
+  <title>URSAPP Mobile</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -42,6 +42,11 @@
       --ease_std: 220ms cubic-bezier(0.4, 0, 0.2, 1);
       --navbar_height: 64px;
       --bar_h: 76px; /* hauteur de la barre de recherche du bas */
+      /* États des contrôles (mêmes teintes que le bouton Suivi d'URSAPP) */
+      --color_state_red: color-mix(in srgb, var(--color_danger) 32%, var(--color_paper_raised));
+      --color_state_orange_ink: #d97706;
+      --color_state_orange: color-mix(in srgb, var(--color_state_orange_ink) 34%, var(--color_paper_raised));
+      --color_state_green: color-mix(in srgb, var(--color_teal) 30%, var(--color_paper_raised));
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; background: var(--color_paper); color: var(--text_primary);
@@ -135,14 +140,44 @@
       box-shadow: 0 -4px 16px rgba(15, 33, 77, 0.10);
       padding: var(--space_3) var(--space_4) calc(var(--space_3) + env(safe-area-inset-bottom, 0px));
     }
-    .searchbar_inner { max-width: 720px; margin: 0 auto; position: relative; display: flex; align-items: center; }
-    .searchbar_inner .ic_search { position: absolute; left: 14px; color: var(--text_secondary); font-size: 1rem; pointer-events: none; }
+    .searchbar_inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: var(--space_2); }
+    .searchbar_field { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+    .searchbar_field .ic_search { position: absolute; left: 14px; color: var(--text_secondary); font-size: 1rem; pointer-events: none; }
+    /* Bouton Suivi : coloré selon la prochaine date de contrôle (aujourd'hui rouge / demain orange / programmé vert) */
+    .btn_suivi { flex: 0 0 auto; height: 48px; padding: 0 14px; border-radius: 24px; display: inline-flex; align-items: center; gap: var(--space_2);
+      border: 1px solid var(--border_soft); background: var(--color_paper_raised); color: var(--text_primary);
+      font-size: var(--fs_sm); font-weight: 600; transition: background var(--ease_std); }
+    .btn_suivi .ic { font-size: 1.1rem; color: var(--color_teal); }
+    .btn_suivi.is_ctrl_aujourdhui { background: var(--color_state_red); border-color: transparent; }
+    .btn_suivi.is_ctrl_aujourdhui .ic { color: var(--color_danger); }
+    .btn_suivi.is_ctrl_demain { background: var(--color_state_orange); border-color: transparent; }
+    .btn_suivi.is_ctrl_demain .ic { color: var(--color_state_orange_ink); }
+    .btn_suivi.is_ctrl_programme { background: var(--color_state_green); border-color: transparent; }
+    .btn_suivi.is_active { outline: 2px solid var(--color_ink); outline-offset: 1px; }
     #q { width: 100%; font-family: inherit; font-size: 16px; /* 16px : évite le zoom automatique sur iPhone */
       height: 48px; padding: 0 44px 0 40px; border: 1px solid var(--border_soft); border-radius: 24px;
       background: var(--color_paper); color: var(--text_primary); }
     #q:focus { outline: 2px solid var(--color_teal_light); outline-offset: 1px; background: #fff; }
     #btn_clear { position: absolute; right: 6px; width: 36px; height: 36px; border: none; border-radius: 50%;
       background: transparent; color: var(--text_secondary); display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; }
+
+    /* ---------- Suivi : contrôles à faire ---------- */
+    .suivi_groupe { font-family: var(--font_mono); font-size: var(--fs_xs); letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text_secondary); margin: var(--space_4) 0 var(--space_2); }
+    .suivi_groupe:first-child { margin-top: var(--space_2); }
+    .suivi_groupe.is_retard { color: var(--color_danger); }
+    .suivi_item { background: var(--color_paper_raised); border: 1px solid var(--border_soft); border-left: 4px solid var(--color_teal);
+      border-radius: var(--radius_sm); box-shadow: var(--shadow_card); padding: var(--space_3); margin-bottom: var(--space_2); }
+    .suivi_item.is_retard, .suivi_item.is_aujourdhui { border-left-color: var(--color_danger); }
+    .suivi_item.is_demain { border-left-color: var(--color_state_orange_ink); }
+    .suivi_top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space_2); }
+    .suivi_chip { flex: 0 0 auto; font-family: var(--font_mono); font-size: var(--fs_xs); font-weight: 700; border-radius: var(--radius_sm);
+      padding: 1px 8px; background: var(--color_state_green); color: var(--color_ink); }
+    .is_retard .suivi_chip, .is_aujourdhui .suivi_chip { background: var(--color_state_red); color: var(--color_danger); }
+    .is_demain .suivi_chip { background: var(--color_state_orange); color: var(--color_state_orange_ink); }
+    .suivi_theme { margin: var(--space_2) 0 0; font-size: var(--fs_sm); }
+    .suivi_ligne { margin: var(--space_1) 0 0; font-size: var(--fs_sm); color: var(--text_secondary); }
+    .suivi_ligne b { color: var(--text_primary); font-weight: 600; }
 
     /* ---------- Modale de connexion (même rendu qu'index.html) ---------- */
     .login_modal_overlay { display: none; position: fixed; inset: 0; background: rgba(15, 33, 77, 0.88); z-index: 500;
@@ -177,13 +212,14 @@
       .btn_label { display: none; }
       .btn_icon_mobile { width: 34px; padding: 0; justify-content: center; }
     }
+    @media (max-width: 360px) { .btn_suivi .btn_label { display: none; } .btn_suivi { padding: 0 13px; } }
   </style>
 </head>
 <body>
   <header class="navbar" id="navbar">
     <img class="navbar_logo" src="ursapp.png" alt="URSApp" onerror="this.remove()" />
     <div class="page_title_group">
-      <span class="page_eyebrow">Contacts</span>
+      <span class="page_eyebrow" id="eyebrow">Contacts</span>
       <h1 class="page_title">CNFCPP - UR Siliana</h1>
     </div>
     <div class="navbar_actions">
@@ -219,11 +255,17 @@
   <!-- Barre de recherche fixée en bas de l'écran -->
   <div class="searchbar" id="searchbar" hidden>
     <div class="searchbar_inner">
-      <svg class="ic ic_search" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
-      <input id="q" type="search" placeholder="Nom, prénom, raison sociale..." autocomplete="off"
-             autocapitalize="off" spellcheck="false" enterkeyhint="search" />
-      <button type="button" id="btn_clear" hidden aria-label="Effacer">
-        <svg class="ic" viewBox="0 0 16 16"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></svg>
+      <div class="searchbar_field">
+        <svg class="ic ic_search" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
+        <input id="q" type="search" placeholder="Nom, prénom, raison sociale..." autocomplete="off"
+               autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+        <button type="button" id="btn_clear" hidden aria-label="Effacer">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></svg>
+        </button>
+      </div>
+      <button type="button" class="btn_suivi" id="btn_suivi" aria-pressed="false" title="Contrôles à faire">
+        <svg class="ic" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2 2a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1zM0 3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2 3.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m4 0a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5m-4 3a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m7 0a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5"/></svg>
+        <span class="btn_label">Suivi</span>
       </button>
     </div>
   </div>
@@ -252,6 +294,9 @@
     const SESSION_KEY = "ursapp_contacts_user";
     const CACHE_KEY = "ursapp_contacts_idx_v1";
     let IDX = null, USERS = [], PROFIL = null, APPELS = 0;
+    let MODE = "contacts"; // "contacts" | "suivi"
+    let SUIVI = null;      // { actions: [...], at: ISO } — actions confirmées dont le suivi reste à faire
+    const SUIVI_KEY = "ursapp_mobile_suivi_v1";
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) =>
@@ -294,7 +339,7 @@
     function clearSession() {
       try {
         localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY);
-        localStorage.removeItem(CACHE_KEY); // pas de contacts qui traînent après déconnexion
+        localStorage.removeItem(CACHE_KEY); localStorage.removeItem(SUIVI_KEY); // rien ne traîne après déconnexion
       } catch (e) {}
     }
     function initiales(u) {
@@ -318,8 +363,12 @@
       $("btn_refresh").hidden = false; $("user_menu_wrap").hidden = false;
       $("user_badge").textContent = initiales(u); $("user_badge").title = (u && u.Nom) || "";
       IDX = lireCache();
-      if (IDX) afficher(); else $("results").innerHTML = '<span class="loading_text" role="status">Chargement…</span>';
+      SUIVI = lireCacheSuivi();
+      colorerSuivi();
+      definirMode("contacts");
+      if (!IDX) $("results").innerHTML = '<span class="loading_text" role="status">Chargement…</span>';
       chargerContacts();
+      chargerSuivi(); // en arrière-plan : colore le bouton Suivi dès l'ouverture
     }
 
     /* ---------- Connexion ---------- */
@@ -357,7 +406,7 @@
       $("pwd").disabled = true; $("btn_go").disabled = true;
       montrerRecherche();
     });
-    function seDeconnecter() { fermerMenu(); clearSession(); IDX = null; $("q").value = ""; montrerLogin(); }
+    function seDeconnecter() { fermerMenu(); clearSession(); IDX = null; SUIVI = null; $("q").value = ""; definirMode("contacts"); colorerSuivi(); montrerLogin(); }
 
     /* ---------- Menu de la pastille d'initiales ---------- */
     function fermerMenu() {
@@ -384,7 +433,7 @@
     function ecrireCache(d) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {} }
 
     function afficher() {
-      if (!IDX) return;
+      if (MODE !== "contacts" || !IDX) return;
       const zone = $("results");
       $("btn_clear").hidden = !$("q").value;
       $("meta").textContent = IDX.generatedAt
@@ -411,14 +460,14 @@
         const data = await apiCall("getContactsIndex", {});
         IDX = data; ecrireCache(data); $("offline").classList.remove("on");
       } catch (err) {
-        if (!IDX) $("results").innerHTML = `<p class="error_state">Erreur : ${esc(err.message)}</p>`;
+        if (!IDX) { if (MODE === "contacts") $("results").innerHTML = `<p class="error_state">Erreur : ${esc(err.message)}</p>`; }
         else $("offline").classList.add("on");
       } finally { btn.disabled = false; afficher(); }
     }
-    $("q").addEventListener("input", afficher);
-    $("btn_clear").addEventListener("click", () => { $("q").value = ""; afficher(); $("q").focus(); });
-    $("btn_refresh").addEventListener("click", chargerContacts);
-    window.addEventListener("online", () => { if (getUser()) chargerContacts(); });
+    $("q").addEventListener("input", afficherCourant);
+    $("btn_clear").addEventListener("click", () => { $("q").value = ""; afficherCourant(); $("q").focus(); });
+    $("btn_refresh").addEventListener("click", () => { if (MODE === "suivi") chargerSuivi(); else chargerContacts(); });
+    window.addEventListener("online", () => { if (getUser()) { chargerContacts(); chargerSuivi(); } });
     window.addEventListener("offline", () => { if (getUser()) $("offline").classList.add("on"); });
 
     // Clavier virtuel : la barre reste collée au-dessus du clavier (iOS, anciens Android).
@@ -430,6 +479,128 @@
       };
       vv.addEventListener("resize", caler); vv.addEventListener("scroll", caler);
     }
+
+
+    /* ---------- Suivi : contrôles planifiés à faire (données d'URSAPP : listActionsConfirmees) ---------- */
+    // Rien d'interactif ici : pas de lien « Ouvrir le plan », pas de glisser, pas de création de contrôle.
+    function jourUtc(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+      return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : null;
+    }
+    function aujourdhui() { return Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000); }
+    function fmtJour(j) {
+      if (j === null) return "";
+      const d = new Date(j * 86400000), p = (n) => String(n).padStart(2, "0");
+      return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
+    }
+    function lieuCourt(l) { const parts = String(l || "").split(/\s[-–—]\s/); return parts[parts.length - 1].trim(); }
+
+    // On garde les actions dont "Agréés suivi" est vide (contrôle pas encore fait) et qui ont une date de contrôle.
+    function controlesAFaire(actions) {
+      return (Array.isArray(actions) ? actions : [])
+        .filter((a) => String(a.agreesSuivi ?? "").trim() === "" && jourUtc(a.dateControle) !== null)
+        .map((a) => ({ ...a, dc: jourUtc(a.dateControle), d1: jourUtc(a.dateDebut), d2: jourUtc(a.dateFin) }))
+        .sort((x, y) => x.dc - y.dc);
+    }
+    function lireCacheSuivi() { try { return JSON.parse(localStorage.getItem(SUIVI_KEY) || "null"); } catch (e) { return null; } }
+    function ecrireCacheSuivi(d) { try { localStorage.setItem(SUIVI_KEY, JSON.stringify(d)); } catch (e) {} }
+
+    // Prochaine date de contrôle (aujourd'hui ou à venir) -> couleur du bouton, comme sur URSAPP.
+    function colorerSuivi() {
+      const btn = $("btn_suivi");
+      btn.classList.remove("is_ctrl_aujourdhui", "is_ctrl_demain", "is_ctrl_programme");
+      let titre = "Contrôles à faire";
+      if (SUIVI) {
+        const auj = aujourdhui();
+        const jours = controlesAFaire(SUIVI.actions).map((a) => a.dc).filter((j) => j >= auj);
+        if (jours.includes(auj)) { btn.classList.add("is_ctrl_aujourdhui"); titre += " — contrôle aujourd'hui"; }
+        else if (jours.includes(auj + 1)) { btn.classList.add("is_ctrl_demain"); titre += " — contrôle demain"; }
+        else if (jours.length) { btn.classList.add("is_ctrl_programme"); titre += " — contrôle programmé"; }
+      }
+      btn.title = titre;
+    }
+
+    function definirMode(mode) {
+      MODE = mode;
+      const suivi = mode === "suivi";
+      $("btn_suivi").classList.toggle("is_active", suivi);
+      $("btn_suivi").setAttribute("aria-pressed", String(suivi));
+      $("eyebrow").textContent = suivi ? "Suivi" : "Contacts";
+      $("q").placeholder = suivi ? "Filtrer les contrôles..." : "Nom, prénom, raison sociale...";
+      $("q").value = "";
+      if (suivi && !SUIVI) $("results").innerHTML = '<span class="loading_text" role="status">Chargement…</span>';
+      afficherCourant();
+    }
+    function afficherCourant() {
+      $("btn_clear").hidden = !$("q").value;
+      if (MODE === "suivi") afficherSuivi(); else afficher();
+    }
+
+    function afficherSuivi() {
+      if (MODE !== "suivi" || !SUIVI) return;
+      const zone = $("results");
+      const mots = norm($("q").value).split(" ").filter(Boolean);
+      const tous = controlesAFaire(SUIVI.actions);
+      const liste = tous.filter((a) => {
+        const texte = norm([a.entreprise, a.nomCommercial, a.theme, a.ref, a.lieu, a.cabinet, a.chargeControle].join(" "));
+        return mots.every((m) => texte.includes(m));
+      });
+      $("meta").textContent = `${tous.length} contrôle${tous.length > 1 ? "s" : ""} à faire`
+        + (SUIVI.at ? ` — mis à jour le ${new Date(SUIVI.at).toLocaleString("fr-FR")}` : "");
+      if (!liste.length) {
+        zone.innerHTML = `<p class="state_empty">${tous.length ? "Aucun contrôle ne correspond." : "Aucun contrôle à faire."}</p>`;
+        return;
+      }
+      const auj = aujourdhui();
+      const statut = (dc) => dc < auj ? "retard" : dc === auj ? "aujourdhui" : dc === auj + 1 ? "demain" : "avenir";
+      const GROUPES = { retard: "En retard", aujourdhui: "Aujourd'hui", demain: "Demain", avenir: "À venir" };
+      let html = "", courant = "";
+      liste.forEach((a) => {
+        const st = statut(a.dc);
+        if (st !== courant) {
+          courant = st;
+          const n = liste.filter((x) => statut(x.dc) === st).length;
+          html += `<h2 class="suivi_groupe${st === "retard" ? " is_retard" : ""}">${GROUPES[st]} · ${n}</h2>`;
+        }
+        const ecart = a.dc - auj;
+        const chip = st === "aujourdhui" ? "Aujourd'hui" : st === "demain" ? "Demain"
+          : st === "retard" ? `${-ecart} j de retard` : `Dans ${ecart} j`;
+        const refCourte = String(a.ref || "").split("/").pop().trim();
+        const tag = [refCourte, lieuCourt(a.lieu)].filter(Boolean).join(" · ");
+        const periode = a.d1 !== null ? `${fmtJour(a.d1)}${a.d2 !== null && a.d2 !== a.d1 ? " → " + fmtJour(a.d2) : ""}` : "";
+        html += `
+          <div class="suivi_item is_${st}">
+            <div class="suivi_top">
+              <span class="idx_contact_nom">${esc(a.nomCommercial || a.entreprise)}</span>
+              <span class="suivi_chip">${chip}</span>
+            </div>
+            ${tag ? `<span class="idx_contact_tag">${esc(tag)}</span>` : ""}
+            ${a.theme ? `<p class="suivi_theme">${esc(a.theme)}</p>` : ""}
+            <p class="suivi_ligne"><b>Contrôle</b> ${fmtJour(a.dc)}${a.chargeControle ? " — " + esc(a.chargeControle) : ""}</p>
+            ${periode ? `<p class="suivi_ligne"><b>Formation</b> ${periode}</p>` : ""}
+            ${a.horaire ? `<p class="suivi_ligne"><b>Horaire</b> ${esc(a.horaire)}</p>` : ""}
+            ${a.cabinet ? `<p class="suivi_ligne"><b>Cabinet</b> ${esc(a.cabinet)}</p>` : ""}
+          </div>`;
+      });
+      zone.innerHTML = html;
+    }
+
+    async function chargerSuivi() {
+      const btn = $("btn_refresh");
+      btn.disabled = true;
+      try {
+        const actions = await apiCall("listActionsConfirmees", { annee: new Date().getFullYear() });
+        SUIVI = { actions: Array.isArray(actions) ? actions.filter((a) => String(a.agreesSuivi ?? "").trim() === "") : [], at: new Date().toISOString() };
+        ecrireCacheSuivi(SUIVI);
+        if (MODE === "suivi") $("offline").classList.remove("on");
+      } catch (err) {
+        if (MODE === "suivi") {
+          if (!SUIVI) $("results").innerHTML = `<p class="error_state">Erreur : ${esc(err.message)}</p>`;
+          else $("offline").classList.add("on");
+        }
+      } finally { btn.disabled = false; colorerSuivi(); afficherSuivi(); }
+    }
+    $("btn_suivi").addEventListener("click", () => definirMode(MODE === "suivi" ? "contacts" : "suivi"));
 
     /* ---------- Installation ---------- */
     let invite = null;
