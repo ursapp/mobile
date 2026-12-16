@@ -13,6 +13,9 @@ Elle utilise la même API Apps Script que l'application principale (`config.js`)
 Ouvrez l'adresse dans Chrome, connectez-vous : le bouton « Installer l'app » apparaît en haut,
 sinon menu ⋮ > « Installer l'application ».
 
+## Logo
+Ajoutez `ursapp.png` (le logo de l'application principale) à la racine : il s'affiche dans la barre du haut.
+
 ## Icônes
 `icon-192.png` et `icon-512.png` sont provisoires : remplacez-les par vos icônes (mêmes noms, mêmes tailles).
 
