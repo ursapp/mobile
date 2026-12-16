@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f214d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Contacts" />
+  <title>Contacts URSAPP</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --paper: #ebfcff; --raised: #fff; --ink: #0f214d; --soft: #4a5d85;
+      --line: #d3e3f0; --teal: #0e7490; --seal: #f37640; --danger: #b3261e;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; background: var(--paper); color: var(--ink);
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-size: 16px; }
+    [hidden] { display: none !important; }
+    header {
+      position: sticky; top: 0; z-index: 10; background: var(--ink); color: #ebfcff;
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 12px;
+    }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    h1 { font-size: 1.1rem; margin: 0; font-weight: 700; }
+    .btns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .btns button { background: transparent; border: 1px solid #ffffff55; color: inherit;
+      border-radius: 8px; padding: 6px 10px; font-size: .85rem; }
+    .btns button:disabled { opacity: .5; }
+    #btn_install { background: var(--seal); border-color: var(--seal); color: #fff; font-weight: 600; }
+    #q { width: 100%; margin-top: 10px; font: inherit; padding: 12px 14px; border: 0;
+      border-radius: 10px; background: #fff; color: var(--ink); }
+    #q:focus { outline: 2px solid var(--seal); }
+    main { padding: 12px 14px calc(env(safe-area-inset-bottom, 0px) + 24px); max-width: 720px; margin: 0 auto; }
+    #meta { font-size: .78rem; color: var(--soft); margin: 4px 0 10px; }
+    .item { background: var(--raised); border: 1px solid var(--line); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 10px; }
+    .nom { font-weight: 600; }
+    .tag { display: inline-block; margin-top: 4px; font-family: ui-monospace, Consolas, monospace;
+      font-size: .72rem; color: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; }
+    .coord { margin: 8px 0 0; color: var(--teal); white-space: pre-line; line-height: 1.7; word-break: break-word; }
+    .coord a { color: var(--teal); font-weight: 600; text-decoration: underline; padding: 4px 0; }
+    .vide, .err { color: var(--soft); text-align: center; margin: 28px 0; }
+    .err { color: var(--danger); }
+    .offline { background: #fff3cd; color: #8f5f00; font-size: .8rem; padding: 6px 12px; text-align: center; }
+
+    /* Connexion */
+    .login { background: var(--raised); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 8px; }
+    .login p.note { margin: 0 0 12px; color: var(--soft); font-size: .9rem; }
+    .users { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .ubadge { width: 52px; height: 52px; border-radius: 50%; border: 2px solid transparent;
+      background: var(--seal); color: #fff; font-weight: 700; font-size: 1rem; }
+    .ubadge.sel { border-color: var(--ink); box-shadow: 0 0 0 3px #0f214d33; }
+    .ubadge:disabled { background: #b7c3d6; }
+    .login label { display: block; font-size: .85rem; margin-bottom: 4px; }
+    .login input[type="password"] { width: 100%; font: inherit; padding: 12px 14px;
+      border: 1px solid var(--line); border-radius: 10px; }
+    .login input[type="password"]:focus { outline: 2px solid var(--seal); }
+    .remember { display: flex; align-items: center; gap: 8px; margin: 12px 0; font-size: .9rem; }
+    .go { width: 100%; padding: 12px; border: 0; border-radius: 10px; background: var(--ink);
+      color: #fff; font: inherit; font-weight: 600; }
+    .go:disabled { opacity: .5; }
+    #login_err { color: var(--danger); font-size: .85rem; margin: 8px 0 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <h1>Contacts URSAPP</h1>
+      <div class="btns">
+        <button type="button" id="btn_install" hidden>Installer l'app</button>
+        <button type="button" id="btn_refresh" hidden>Actualiser</button>
+        <button type="button" id="btn_logout" hidden>Quitter</button>
+      </div>
+    </div>
+    <input id="q" type="search" placeholder="Nom, prénom, raison sociale..." autocomplete="off"
+           autocapitalize="off" spellcheck="false" enterkeyhint="search" hidden />
+  </header>
+  <div class="offline" id="offline" hidden>Hors connexion — données enregistrées sur ce téléphone</div>
+
+  <main>
+    <!-- Vue connexion -->
+    <section id="vue_login" hidden>
+      <div class="login">
+        <p class="note">Choisissez votre profil et saisissez votre mot de passe.</p>
+        <div class="users" id="users"><p class="vide">Chargement…</p></div>
+        <form id="form_login">
+          <label for="pwd">Mot de passe</label>
+          <input type="password" id="pwd" autocomplete="current-password" disabled required />
+          <label class="remember"><input type="checkbox" id="remember" checked /> Rester connecté(e)</label>
+          <button type="submit" class="go" id="btn_go" disabled>Se connecter</button>
+          <p id="login_err" hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Vue recherche -->
+    <section id="vue_recherche" hidden>
+      <p id="meta"></p>
+      <div id="results"><p class="vide">Chargement…</p></div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+    const SESSION_KEY = "ursapp_contacts_user";
+    const CACHE_KEY = "ursapp_contacts_idx_v1";
+    let IDX = null;
+    let USERS = [];
+    let PROFIL = null;
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const norm = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/\s+/g, " ").trim();
+
+    /* ---------- API (même Web App Apps Script que l'application principale) ---------- */
+    async function apiCall(action, payload = {}) {
+      const res = await fetch(GAS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, ...payload })
+      });
+      if (!res.ok) throw new Error(`Erreur réseau (${res.status})`);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "Erreur backend inconnue");
+      return data.result;
+    }
+
+    /* ---------- Session ---------- */
+    function getUser() {
+      try {
+        const b = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+        return b ? JSON.parse(b) : null;
+      } catch (e) { return null; }
+    }
+    function setUser(user, rester) {
+      const { M2p, ...sans } = user; // le mot de passe n'est jamais conservé
+      const v = JSON.stringify(sans);
+      try {
+        if (rester) { localStorage.setItem(SESSION_KEY, v); sessionStorage.removeItem(SESSION_KEY); }
+        else { sessionStorage.setItem(SESSION_KEY, v); localStorage.removeItem(SESSION_KEY); }
+      } catch (e) { /* stockage indisponible */ }
+    }
+    function clearSession() {
+      try {
+        localStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(CACHE_KEY); // pas de contacts qui traînent après déconnexion
+      } catch (e) {}
+    }
+    function initiales(u) {
+      if (!u) return "?";
+      if (u.Initiales) return u.Initiales;
+      if (u.Nom) return u.Nom.trim().split(/\s+/).map((m) => m[0]).join("").toUpperCase().slice(0, 2);
+      return "?";
+    }
+
+    /* ---------- Vues ---------- */
+    function montrerLogin() {
+      $("vue_login").hidden = false; $("vue_recherche").hidden = true;
+      $("q").hidden = true; $("btn_refresh").hidden = true; $("btn_logout").hidden = true;
+      chargerProfils();
+    }
+    function montrerRecherche() {
+      $("vue_login").hidden = true; $("vue_recherche").hidden = false;
+      $("q").hidden = false; $("btn_refresh").hidden = false; $("btn_logout").hidden = false;
+      IDX = lireCache();
+      if (IDX) afficher();
+      chargerContacts();
+    }
+
+    /* ---------- Connexion ---------- */
+    async function chargerProfils() {
+      const zone = $("users");
+      zone.innerHTML = '<p class="vide">Chargement…</p>';
+      try {
+        USERS = await apiCall("listUsers", {});
+        if (!USERS.length) { zone.innerHTML = '<p class="vide">Aucun utilisateur configuré.</p>'; return; }
+        zone.innerHTML = USERS.map((u, i) => {
+          const ok = String(u.M2p || "").trim() !== "";
+          return `<button type="button" class="ubadge" data-i="${i}" ${ok ? "" : "disabled"}
+                    title="${esc(ok ? u.Nom : "Accès non configuré")}">${esc(initiales(u))}</button>`;
+        }).join("");
+        zone.querySelectorAll(".ubadge:not(:disabled)").forEach((b) => b.addEventListener("click", () => {
+          PROFIL = USERS[Number(b.dataset.i)];
+          zone.querySelectorAll(".ubadge").forEach((x) => x.classList.remove("sel"));
+          b.classList.add("sel");
+          $("login_err").hidden = true;
+          $("pwd").disabled = false; $("btn_go").disabled = false; $("pwd").focus();
+        }));
+      } catch (err) {
+        zone.innerHTML = `<p class="err">Connexion impossible : ${esc(err.message)}<br>
+          <button type="button" class="go" id="btn_retry" style="margin-top:10px">Réessayer</button></p>`;
+        $("btn_retry").addEventListener("click", chargerProfils);
+      }
+    }
+    $("form_login").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const err = $("login_err");
+      if (!PROFIL) { err.textContent = "Choisissez d'abord votre profil."; err.hidden = false; return; }
+      if ($("pwd").value !== String(PROFIL.M2p || "")) {
+        err.textContent = "Mot de passe incorrect."; err.hidden = false; return;
+      }
+      setUser(PROFIL, $("remember").checked);
+      USERS = []; PROFIL = null; $("pwd").value = "";
+      montrerRecherche();
+    });
+    $("btn_logout").addEventListener("click", () => { clearSession(); IDX = null; montrerLogin(); });
+
+    /* ---------- Recherche ---------- */
+    function lier(texte) {
+      return esc(texte)
+        .replace(/([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g, '<a href="mailto:$1">$1</a>')
+        .replace(/(\+?\d[\d .\-]{6,}\d)/g, (m) => `<a href="tel:${m.replace(/[^\d+]/g, "")}">${m}</a>`);
+    }
+    function lireCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) { return null; } }
+    function ecrireCache(d) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {} }
+
+    function afficher() {
+      if (!IDX) return;
+      const zone = $("results");
+      $("meta").textContent = IDX.generatedAt
+        ? `${IDX.count} contacts — mis à jour le ${new Date(IDX.generatedAt).toLocaleString("fr-FR")}` : "";
+      const mots = norm($("q").value).split(" ").filter(Boolean);
+      if (!mots.length) { zone.innerHTML = '<p class="vide">Saisissez un nom pour lancer la recherche.</p>'; return; }
+      const trouves = IDX.contacts.filter((c) => mots.every((m) => c.k.includes(m)));
+      if (!trouves.length) { zone.innerHTML = '<p class="vide">Aucun contact trouvé.</p>'; return; }
+      const LIM = 50;
+      zone.innerHTML = trouves.slice(0, LIM).map((c) => `
+        <div class="item">
+          <div class="nom">${esc(c.n)}</div>
+          <span class="tag">${esc(c.r)} · ${esc(c.s)}</span>
+          <p class="coord">${lier(c.c)}</p>
+        </div>`).join("")
+        + (trouves.length > LIM ? `<p class="vide">${trouves.length - LIM} autres résultats : affinez la recherche.</p>` : "");
+    }
+    async function chargerContacts() {
+      const btn = $("btn_refresh");
+      btn.disabled = true;
+      try {
+        const data = await apiCall("getContactsIndex", {});
+        IDX = data; ecrireCache(data); $("offline").hidden = true;
+      } catch (err) {
+        if (!IDX) $("results").innerHTML = `<p class="err">Erreur : ${esc(err.message)}</p>`;
+        else $("offline").hidden = false;
+      } finally { btn.disabled = false; afficher(); }
+    }
+    $("q").addEventListener("input", afficher);
+    $("btn_refresh").addEventListener("click", chargerContacts);
+    window.addEventListener("online", () => { if (getUser()) chargerContacts(); });
+    window.addEventListener("offline", () => { if (getUser()) $("offline").hidden = false; });
+
+    /* ---------- Installation ---------- */
+    let invite = null;
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); invite = e; $("btn_install").hidden = false; });
+    window.addEventListener("appinstalled", () => { invite = null; $("btn_install").hidden = true; });
+    $("btn_install").addEventListener("click", async () => {
+      if (!invite) return;
+      invite.prompt();
+      try { await invite.userChoice; } catch (e) {}
+      invite = null; $("btn_install").hidden = true;
+    });
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+    /* ---------- Démarrage ---------- */
+    if (getUser()) montrerRecherche(); else montrerLogin();
+  </script>
+</body>
+</html>
