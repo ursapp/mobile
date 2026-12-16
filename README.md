@@ -1,10 +1,10 @@
-# URSAPP Contacts (PWA)
+# URSAPP Mobile (PWA)
 
-Application mobile de recherche de contacts, installable depuis Chrome (Android).
+Application mobile : recherche de contacts et suivi des contrôles à faire, installable depuis Chrome (Android).
 Elle utilise la même API Apps Script que l'application principale (`config.js`).
 
 ## Mise en ligne avec GitHub Pages
-1. Créez un dépôt GitHub (ex. `contacts`), **public**.
+1. Créez un dépôt GitHub (ex. `mobile`), **public**.
 2. « Add file » > « Upload files » : glissez **le contenu** de ce dossier (pas le ZIP), puis « Commit changes ».
 3. « Settings » > « Pages » > Source : « Deploy from a branch », branche `main`, dossier `/ (root)` > Save.
 4. Après 1 à 2 minutes, l'app est à `https://<votre-utilisateur>.github.io/<depot>/`.
