@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "URSAPP Contacts",
-  "short_name": "Contacts",
-  "description": "Recherche rapide de contacts URSAPP",
+  "name": "URSAPP Mobile",
+  "short_name": "Mobile",
+  "description": "Contacts et contrôles à faire d'URSAPP sur mobile",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
