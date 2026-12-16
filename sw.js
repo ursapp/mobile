@@ -1,6 +1,6 @@
 // Service worker : coquille de l'app en cache (lancement instantané et hors connexion).
 // Les appels au backend Apps Script (autre origine) ne sont jamais interceptés.
-const CACHE = "ursapp-contacts-v3";
+const CACHE = "ursapp-mobile-v1";
 const SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "ursapp.png"];
 
 self.addEventListener("install", (e) => {
